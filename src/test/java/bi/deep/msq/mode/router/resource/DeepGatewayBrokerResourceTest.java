@@ -43,7 +43,6 @@ import org.apache.druid.client.selector.ServerSelector;
 import org.apache.druid.jackson.DefaultObjectMapper;
 import org.apache.druid.query.BaseQuery;
 import org.apache.druid.query.TableDataSource;
-import org.apache.druid.query.planning.DataSourceAnalysis;
 import org.apache.druid.server.DruidNode;
 import org.apache.druid.server.security.ForbiddenException;
 import org.apache.druid.timeline.VersionedIntervalTimeline;
@@ -61,7 +60,7 @@ class DeepGatewayBrokerResourceTest {
 
     private static final ObjectMapper MAPPER = new DefaultObjectMapper();
     private static final URI BROKER_URI = URI.create("http://broker:8082");
-    private static final DataSourceAnalysis EVENTS = new TableDataSource("events").getAnalysis();
+    private static final TableDataSource EVENTS = new TableDataSource("events");
     private static final byte[] QUERY_BODY = ("{\"queryType\":\"scan\",\"dataSource\":\"events\","
                     + "\"intervals\":[\"2025-01-02/2025-01-03\"]}")
             .getBytes(StandardCharsets.UTF_8);

@@ -22,7 +22,7 @@
   <properties>
     <java.version>11</java.version>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-    <druid.version>32.0.1</druid.version>
+    <druid.version>33.0.0</druid.version>
   </properties>
 
   <dependencies>

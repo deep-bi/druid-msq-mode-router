@@ -53,8 +53,8 @@ import org.apache.druid.java.util.http.client.Request;
 import org.apache.druid.java.util.http.client.response.ClientResponse;
 import org.apache.druid.java.util.http.client.response.HttpResponseHandler;
 import org.apache.druid.query.BaseQuery;
-import org.apache.druid.query.DataSource;
 import org.apache.druid.query.Query;
+import org.apache.druid.query.TableDataSource;
 import org.apache.druid.server.DruidNode;
 import org.apache.druid.timeline.VersionedIntervalTimeline;
 import org.jboss.netty.buffer.ChannelBuffers;
@@ -78,6 +78,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 @ExtendWith(MockitoExtension.class)
 class QueryRoutingTest {
     private static final ObjectMapper MAPPER = new ObjectMapper();
+    private static final TableDataSource NATIVE_TABLE = new TableDataSource("myTable");
 
     @Mock
     private Authorizer authorizer;
@@ -183,7 +184,7 @@ class QueryRoutingTest {
     @Test
     void scanQueryRoutingDelegatesToTimeline() throws Exception {
         ObjectMapper mockMapper = nativeQueryMapper(Query.SCAN);
-        when(brokerServerView.getTimeline(any())).thenReturn(Optional.empty());
+        when(brokerServerView.getTimeline(NATIVE_TABLE)).thenReturn(Optional.empty());
         when(queryDispatcher.dispatch(any(), any(), any(), any(), any(), any()))
                 .thenReturn(Response.ok("{}").build());
         SqlQueryExecutor sqlExecutor = new SqlQueryExecutor(httpClient);
@@ -201,6 +202,7 @@ class QueryRoutingTest {
         resource.postQuery("{\"queryType\":\"scan\"}".getBytes(StandardCharsets.UTF_8), null, mockReq);
 
         ArgumentCaptor<ExecutionMode> modeCaptor = ArgumentCaptor.forClass(ExecutionMode.class);
+        verify(brokerServerView).getTimeline(NATIVE_TABLE);
         verify(queryDispatcher).dispatch(modeCaptor.capture(), any(), any(), any(), any(), any());
         assertEquals(ExecutionMode.COLD, modeCaptor.getValue());
         assertNull(httpClient.lastPath(), "scan goes through dispatcher, not HTTP client directly");
@@ -304,8 +306,7 @@ class QueryRoutingTest {
         when(mockQuery.getType()).thenReturn(queryType);
         // lenient: segmentMetadata short-circuits before these are called
         lenient().when(mockQuery.getIntervals()).thenReturn(Collections.emptyList());
-        DataSource mockDs = mock(DataSource.class);
-        lenient().when(mockQuery.getDataSource()).thenReturn(mockDs);
+        lenient().when(mockQuery.getDataSource()).thenReturn(NATIVE_TABLE);
         doReturn(mockQuery).when(mockMapper).treeToValue(any(), eq(BaseQuery.class));
 
         return mockMapper;

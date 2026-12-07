@@ -141,8 +141,9 @@ public class DeepGatewayBrokerResource {
             ExecutionMode selectedMode;
 
             if (COLD_ELIGIBLE_TYPES.contains(query.getType())) {
+                TableDataSource table = query.getDataSource().getAnalysis().getBaseTableDataSource();
                 Optional<VersionedIntervalTimeline<String, ServerSelector>> maybeTimeline =
-                        brokerServerView.getTimeline(query.getDataSource().getAnalysis());
+                        brokerServerView.getTimeline(table);
                 selectedMode = ExecutionModeSelector.select(query.getIntervals(), maybeTimeline.orElse(null));
             } else {
                 LOGGER.warn("Query type %s not supported by COLD mode, routing HOT", query.getType());
@@ -174,7 +175,7 @@ public class DeepGatewayBrokerResource {
             if (!extracted.intervals.isEmpty()) {
                 if (extracted.dataSource != null) {
                     Optional<VersionedIntervalTimeline<String, ServerSelector>> maybeTimeline =
-                            brokerServerView.getTimeline(new TableDataSource(extracted.dataSource).getAnalysis());
+                            brokerServerView.getTimeline(new TableDataSource(extracted.dataSource));
                     if (ExecutionModeSelector.select(extracted.intervals, maybeTimeline.orElse(null))
                             == ExecutionMode.HOT) {
                         LOGGER.info("SQL hot path (interval in timeline), routing to %s", ApiPaths.SQL_QUERY);

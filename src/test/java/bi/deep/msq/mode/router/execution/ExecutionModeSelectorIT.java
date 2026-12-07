@@ -70,7 +70,7 @@ public class ExecutionModeSelectorIT {
         inventory.signalInitialized();
 
         Optional<VersionedIntervalTimeline<String, ServerSelector>> maybe =
-                brokerView.getTimeline(new TableDataSource(DATASOURCE).getAnalysis());
+                brokerView.getTimeline(new TableDataSource(DATASOURCE));
         assertTrue(maybe.isPresent());
 
         VersionedIntervalTimeline<String, ServerSelector> timeline = maybe.get();
@@ -93,7 +93,7 @@ public class ExecutionModeSelectorIT {
         inventory.signalInitialized();
 
         Optional<VersionedIntervalTimeline<String, ServerSelector>> maybe =
-                brokerView.getTimeline(new TableDataSource(DATASOURCE).getAnalysis());
+                brokerView.getTimeline(new TableDataSource(DATASOURCE));
         assertTrue(maybe.isPresent());
 
         VersionedIntervalTimeline<String, ServerSelector> timeline = maybe.get();
