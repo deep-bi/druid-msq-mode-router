@@ -18,7 +18,7 @@ package bi.deep.msq.mode.router.security;
 import com.google.inject.Inject;
 import java.util.Collections;
 import javax.servlet.http.HttpServletRequest;
-import org.apache.druid.server.security.Access;
+import org.apache.druid.server.security.AuthorizationResult;
 import org.apache.druid.server.security.AuthorizationUtils;
 import org.apache.druid.server.security.AuthorizerMapper;
 import org.apache.druid.server.security.ForbiddenException;
@@ -32,11 +32,11 @@ public class Authorizer {
     }
 
     public void authorize(final HttpServletRequest req) {
-        Access access = AuthorizationUtils.authorizeAllResourceActions(
-                req, Collections.emptyList(), authorizerMapper); // switch to AuthorizationResult on druid upgrade
+        AuthorizationResult result =
+                AuthorizationUtils.authorizeAllResourceActions(req, Collections.emptyList(), authorizerMapper);
 
-        if (!access.isAllowed()) {
-            throw new ForbiddenException(access.toString());
+        if (!result.allowAccessWithNoRestriction()) {
+            throw new ForbiddenException(result.getErrorMessage());
         }
     }
 }

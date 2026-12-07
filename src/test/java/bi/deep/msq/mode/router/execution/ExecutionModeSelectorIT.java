@@ -23,12 +23,13 @@ import java.util.Collections;
 import java.util.Optional;
 import org.apache.druid.client.BrokerSegmentWatcherConfig;
 import org.apache.druid.client.BrokerServerView;
-import org.apache.druid.client.DirectDruidClientFactory;
 import org.apache.druid.client.DruidServer;
+import org.apache.druid.client.QueryableDruidServer;
 import org.apache.druid.client.selector.ServerSelector;
 import org.apache.druid.client.selector.TierSelectorStrategy;
 import org.apache.druid.java.util.common.Intervals;
 import org.apache.druid.java.util.emitter.service.ServiceEmitter;
+import org.apache.druid.query.QueryRunner;
 import org.apache.druid.query.TableDataSource;
 import org.apache.druid.server.coordination.ServerType;
 import org.apache.druid.timeline.DataSegment;
@@ -50,12 +51,13 @@ public class ExecutionModeSelectorIT {
     void setUp() {
         inventory = new FakeInventoryView();
 
-        DirectDruidClientFactory direct = Mockito.mock(DirectDruidClientFactory.class);
+        QueryRunner<?> queryRunner = Mockito.mock(QueryRunner.class);
         TierSelectorStrategy tierStrategy = Mockito.mock(TierSelectorStrategy.class);
         ServiceEmitter emitter = Mockito.mock(ServiceEmitter.class);
         BrokerSegmentWatcherConfig watcherCfg = new BrokerSegmentWatcherConfig();
 
-        brokerView = new BrokerServerView(direct, inventory, tierStrategy, emitter, watcherCfg);
+        brokerView = new BrokerServerView(
+                server -> new QueryableDruidServer(server, queryRunner), inventory, tierStrategy, emitter, watcherCfg);
 
         historical = new DruidServer("hist-1", "host:8083", null, 1_000_000_000L, ServerType.HISTORICAL, "tier-1", 0);
         inventory.addServer(historical);

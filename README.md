@@ -90,4 +90,3 @@ _Sample results (native groupBy):_
 * Native query types except `scan` and `groupBy`, are always routed HOT regardless of segment timeline coverage.
 * Result decoration (matching native response shape) applies only to groupBy and ordered scan on the Native cold path. Non-ordered scan returns raw MSQ-collected events.
 * Requires the custom MSQ distribution (druid-multi-stage-query).
-* Tested against Druid 31.0.2.
