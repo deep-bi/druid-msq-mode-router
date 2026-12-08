@@ -57,6 +57,7 @@ import org.apache.druid.java.util.http.client.HttpClient;
 import org.apache.druid.query.BaseQuery;
 import org.apache.druid.query.Query;
 import org.apache.druid.query.TableDataSource;
+import org.apache.druid.query.planning.ExecutionVertex;
 import org.apache.druid.server.DruidNode;
 import org.apache.druid.server.security.ForbiddenException;
 import org.apache.druid.timeline.VersionedIntervalTimeline;
@@ -141,7 +142,8 @@ public class DeepGatewayBrokerResource {
             ExecutionMode selectedMode;
 
             if (COLD_ELIGIBLE_TYPES.contains(query.getType())) {
-                TableDataSource table = query.getDataSource().getAnalysis().getBaseTableDataSource();
+                TableDataSource table =
+                        ExecutionVertex.ofDataSource(query.getDataSource()).getBaseTableDataSource();
                 Optional<VersionedIntervalTimeline<String, ServerSelector>> maybeTimeline =
                         brokerServerView.getTimeline(table);
                 selectedMode = ExecutionModeSelector.select(query.getIntervals(), maybeTimeline.orElse(null));

@@ -23,6 +23,7 @@ import java.util.Collections;
 import java.util.Optional;
 import org.apache.druid.client.BrokerSegmentWatcherConfig;
 import org.apache.druid.client.BrokerServerView;
+import org.apache.druid.client.BrokerViewOfCoordinatorConfig;
 import org.apache.druid.client.DruidServer;
 import org.apache.druid.client.QueryableDruidServer;
 import org.apache.druid.client.selector.ServerSelector;
@@ -57,7 +58,12 @@ public class ExecutionModeSelectorIT {
         BrokerSegmentWatcherConfig watcherCfg = new BrokerSegmentWatcherConfig();
 
         brokerView = new BrokerServerView(
-                server -> new QueryableDruidServer(server, queryRunner), inventory, tierStrategy, emitter, watcherCfg);
+                server -> new QueryableDruidServer(server, queryRunner),
+                inventory,
+                tierStrategy,
+                emitter,
+                watcherCfg,
+                Mockito.mock(BrokerViewOfCoordinatorConfig.class));
 
         historical = new DruidServer("hist-1", "host:8083", null, 1_000_000_000L, ServerType.HISTORICAL, "tier-1", 0);
         inventory.addServer(historical);

@@ -72,7 +72,7 @@ public final class FakeInventoryView implements ServerInventoryView, FilteredSer
     }
 
     @Override
-    public void registerServerRemovedCallback(Executor executor, ServerView.ServerRemovedCallback callback) {
+    public void registerServerCallback(Executor executor, ServerView.ServerCallback callback) {
         // No-op for simplicity
     }
 
